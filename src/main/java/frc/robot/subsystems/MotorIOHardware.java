@@ -1,9 +1,70 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.ControlRequest;
+import com.ctre.phoenix6.controls.VoltageOut;
+import com.ctre.phoenix6.hardware.ParentDevice;
+import com.ctre.phoenix6.hardware.TalonFX;
+import static edu.wpi.first.units.Units.*;
+import edu.wpi.first.units.measure.*;
+
+
 public class MotorIOHardware implements MotorIO {
     public final TalonFX testMotor;
+    public final VoltageOut voltageControl;
+    
+    public StatusSignal<Voltage> supplyVoltageSignal;
+    public StatusSignal<Voltage> outputVoltageSignal;
+    public StatusSignal<Current> statorCurrentSignal;
+    public StatusSignal<Current> supplyCurrentSignal;
+    public StatusSignal<AngularVelocity> velocitySignal;
+    public StatusSignal<Temperature> deviceTempSignal;
     
     public MotorIOHardware(int canid){
         testMotor = new TalonFX(canid);
+        voltageControl= new VoltageOut(0);
+        var testConfigs= new TalonFXConfiguration();
+
+        testMotor.getConfigurator().apply(testConfigs);
+
+        supplyVoltageSignal= testMotor.getSupplyVoltage();
+        outputVoltageSignal= testMotor.getMotorVoltage();
+        statorCurrentSignal= testMotor.getStatorCurrent();
+        supplyCurrentSignal= testMotor.getSupplyCurrent();
+        velocitySignal= testMotor.getVelocity();
+        deviceTempSignal= testMotor.getDeviceTemp();
+
+        BaseStatusSignal.setUpdateFrequencyForAll(50, velocitySignal, 
+            statorCurrentSignal,
+            supplyCurrentSignal,
+            deviceTempSignal,
+            outputVoltageSignal,
+            supplyVoltageSignal
+        );
+
+        ParentDevice.optimizeBusUtilizationForAll(testMotor);
+    }
+    @Override
+    public void updateInputs(MotorInputs inputs){
+        BaseStatusSignal.refreshAll(supplyVoltageSignal, 
+        outputVoltageSignal, 
+        statorCurrentSignal,
+        supplyCurrentSignal,
+        velocitySignal,
+        deviceTempSignal);
+
+        inputs.deviceTemp= deviceTempSignal.getValue();
+        inputs.outputVoltage= outputVoltageSignal.getValue();
+        inputs.supplyVoltage= supplyVoltageSignal.getValue();
+        inputs.statorCurrent= statorCurrentSignal.getValue();
+        inputs.supplyCurrent= supplyCurrentSignal.getValue();
+        inputs.velocity= velocitySignal.getValue();
+    }
+
+    @Override
+    public void setVoltage(double volts) {
+        testMotor.setControl(voltageControl.withOutput(volts));
     }
 }
