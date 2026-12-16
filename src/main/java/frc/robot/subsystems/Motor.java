@@ -1,25 +1,31 @@
-package frc.robot.subsystems;
-import org.littletonrobotics.junction.Logger;
+// Copyright (c) 2026 FRC 1425 Error Code Xero
+// http://github.com/errorcodexero
+//
+// Use of this source code is governed by an MIT-style
+// license that can be found in the LICENSE file at
+// the root directory of this project.
 
-import edu.wpi.first.units.measure.*;
+package frc.robot.subsystems;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.littletonrobotics.junction.Logger;
 
 public class Motor extends SubsystemBase {
-    public final MotorIO io;
-    public MotorInputsAutoLogged inputs= new MotorInputsAutoLogged();
+  public final MotorIO io;
+  public MotorInputsAutoLogged inputs = new MotorInputsAutoLogged();
 
-    public Motor(MotorIO io){
-        this.io = io;
-    }
+  public Motor(MotorIO io) {
+    this.io = io;
+  }
 
-    public void periodic(){
-        io.updateInputs(inputs);
-        Logger.processInputs("Motor",inputs);
-    }
+  public void periodic() {
+    io.updateInputs(inputs);
+    Logger.processInputs("Motor", inputs);
+  }
 
-    public Command setVoltage(double volts){
-        return Commands.runOnce(()->io.setVoltage(volts));
-    }
+  public Command setVoltage(double volts) {
+    return Commands.runOnce(() -> io.setVoltage(volts));
+  }
 }
