@@ -3,11 +3,9 @@ package frc.robot.subsystems;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.ControlRequest;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
-import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.units.measure.*;
 
 
@@ -66,5 +64,5 @@ public class MotorIOHardware implements MotorIO {
     @Override
     public void setVoltage(double volts) {
         testMotor.setControl(voltageControl.withOutput(volts));
-    }
+    }   
 }
