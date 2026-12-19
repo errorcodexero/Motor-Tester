@@ -27,5 +27,7 @@ public interface MotorIO {
 
   public default void updateInputs(MotorInputs inputs) {}
 
-  public default void setVoltage(double volts) {}
+  public default void setVoltage(Voltage volts) {}
+
+  public default void stop() {}
 }

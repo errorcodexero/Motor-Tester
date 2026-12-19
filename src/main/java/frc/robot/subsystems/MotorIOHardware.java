@@ -71,7 +71,12 @@ public class MotorIOHardware implements MotorIO {
   }
 
   @Override
-  public void setVoltage(double volts) {
+  public void setVoltage(Voltage volts) {
     testMotor.setControl(voltageControl.withOutput(volts));
+  }
+
+  @Override
+  public void stop() {
+    testMotor.stopMotor();
   }
 }
