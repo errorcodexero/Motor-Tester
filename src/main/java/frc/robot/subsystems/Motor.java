@@ -13,49 +13,56 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 
 import org.littletonrobotics.junction.Logger;
+
 
 public class Motor extends SubsystemBase {
   public final MotorIO io;
   public MotorInputsAutoLogged inputs = new MotorInputsAutoLogged();
 
+  private Double timestamp = 0.0;
+
+
   public Motor(MotorIO io) {
     this.io = io;
   }
-  public String[] motorInputArray = {
-    inputs.supplyVoltage.toString(),
-    inputs.outputVoltage.toString(),
-    inputs.supplyCurrent.toString(),
-    inputs.statorCurrent.toString(),
-    inputs.deviceTemp.toString(),
-    inputs.velocity.toString()
-  };
+  public ArrayList<String> arrayList = new ArrayList<>();
 
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Motor", inputs);
+    timestamp += 0.02;
+    arrayList.add("at " + timestamp.toString() + " output voltage " + inputs.outputVoltage.toString() + ", ");
+    arrayList.add("supply voltage " + inputs.supplyVoltage.toString() + ", ");
+    arrayList.add("supply current " + inputs.supplyCurrent.toString() + ", ");
+    arrayList.add("stator current " + inputs.statorCurrent.toString() + ", ");
+    arrayList.add("velocity " + inputs.velocity.toString() + ",  ");
+    arrayList.add("tempurature " + inputs.deviceTemp.toString() + "/n");
   }
 
   public Command setVoltage(double volts) {
     return Commands.runOnce(() -> io.setVoltage(volts));
   }
 
-  private void generateCSVFile(String fileName) {
+  public void generateCSVFile(String fileName, Integer iteration) {
     try {
-      FileWriter writer = new FileWriter(fileName);
-      writer.write(motorInputArray[0] + "/n");
-      writer.write(motorInputArray[1] + "/n");
-      writer.write(motorInputArray[2] + "/n");
-      writer.write(motorInputArray[3] + "/n");
-      writer.write(motorInputArray[4] + "/n");
-      writer.write(motorInputArray[5] + "/n");
+      FileWriter writer = new FileWriter(fileName + iteration.toString() + ".csv");
+
+      for (var i = 0; i < 500; i += 6) {
+        writer.write(arrayList.get(i));
+        writer.write(arrayList.get(i+1));
+        writer.write(arrayList.get(i+2));
+        writer.write(arrayList.get(i+3));
+        writer.write(arrayList.get(i+4));
+        writer.write(arrayList.get(i+5));
+      }
 
       writer.flush();
       writer.close();
     }
     catch(IOException e) {
     }
-    generateCSVFile("/Users/cruzy/Desktop/Robotics/generated");
   }
 }

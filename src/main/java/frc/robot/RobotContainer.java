@@ -20,7 +20,13 @@ public class RobotContainer {
     motor = new Motor(new MotorIOHardware(0));
   }
   public Command getAutonomousCommand() {
-    return Commands.sequence(motor.setVoltage(1.5).withTimeout(10));
+    return Commands.sequence(motor.setVoltage(1.5).withTimeout(10),
+      Commands.runOnce(()-> motor.generateCSVFile("/U/logs/MotorLog", 1), motor),
+      motor.setVoltage(2.5).withTimeout(10),
+      Commands.runOnce(()-> motor.generateCSVFile("/U/logs/MotorLog", 2), motor),
+      motor.setVoltage(3.5).withTimeout(10),
+      Commands.runOnce(()-> motor.generateCSVFile("/U/logs/MotorLog", 3), motor)
+      );
   }
 
 }
