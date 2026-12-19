@@ -7,7 +7,6 @@
 
 package frc.robot.subsystems;
 
-import edu.wpi.first.units.Measure;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,6 +23,14 @@ public class Motor extends SubsystemBase {
   public Motor(MotorIO io) {
     this.io = io;
   }
+  public String[] motorInputArray = {
+    inputs.supplyVoltage.toString(),
+    inputs.outputVoltage.toString(),
+    inputs.supplyCurrent.toString(),
+    inputs.statorCurrent.toString(),
+    inputs.deviceTemp.toString(),
+    inputs.velocity.toString()
+  };
 
   public void periodic() {
     io.updateInputs(inputs);
@@ -34,25 +41,15 @@ public class Motor extends SubsystemBase {
     return Commands.runOnce(() -> io.setVoltage(volts));
   }
 
-
-  public String[] motorInputArray = {
-    inputs.supplyVoltage.toString(),
-    inputs.outputVoltage.toString(),
-    inputs.supplyCurrent.toString(),
-    inputs.statorCurrent.toString(),
-    inputs.deviceTemp.toString(),
-    inputs.velocity.toString()
-  };
-
   private void generateCSVFile(String fileName) {
     try {
       FileWriter writer = new FileWriter(fileName);
-      writer.write(motorInputArray[0]);
-      writer.write(motorInputArray[1]);
-      writer.write(motorInputArray[2]);
-      writer.write(motorInputArray[3]);
-      writer.write(motorInputArray[4]);
-      writer.write(motorInputArray[5]);
+      writer.write(motorInputArray[0] + "/n");
+      writer.write(motorInputArray[1] + "/n");
+      writer.write(motorInputArray[2] + "/n");
+      writer.write(motorInputArray[3] + "/n");
+      writer.write(motorInputArray[4] + "/n");
+      writer.write(motorInputArray[5] + "/n");
 
       writer.flush();
       writer.close();
