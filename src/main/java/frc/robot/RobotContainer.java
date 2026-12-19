@@ -19,8 +19,8 @@ public class RobotContainer {
   public RobotContainer() {
     motor = new Motor(new MotorIOHardware(0));
   }
-
   public Command getAutonomousCommand() {
-    return Commands.sequence();
+    return Commands.sequence(motor.setVoltage(1.5), motor.setVoltage(2.5), motor.setVoltage(3.5));
   }
+  
 }
