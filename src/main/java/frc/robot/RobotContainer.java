@@ -11,21 +11,19 @@ import static edu.wpi.first.units.Units.Volts;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.subsystems.Motor;
-import frc.robot.subsystems.MotorIOHardware;
-import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+import frc.robot.subsystems.Monitor.Monitor;
+import frc.robot.subsystems.MotorUnderTest.Motor;
+import frc.robot.subsystems.MotorUnderTest.MotorIOHardware;
 
 public class RobotContainer {
 
   private Motor motor;
-
-  private final LoggedDashboardChooser<Command> testBindings_;
+  private Monitor monitor;
 
   public RobotContainer() {
-    motor = new Motor(new MotorIOHardware(1));
-
-    testBindings_ = new LoggedDashboardChooser<>("Test Mode Choices");
-    testBindings_.addDefaultOption("Run Voltages", motor.runVoltages());
+    var motorIO = new MotorIOHardware();
+    motor = new Motor(motorIO);
+    monitor = new Monitor(motorIO::getSimRotorVelocityRadPerSec);
   }
 
   public Command getAutonomousCommand() {
