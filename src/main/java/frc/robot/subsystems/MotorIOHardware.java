@@ -19,6 +19,8 @@ public class MotorIOHardware implements MotorIO {
   public final TalonFX testMotor;
   public final VoltageOut voltageControl;
 
+  // public final AnalogInput loadSensor;
+
   public StatusSignal<Voltage> supplyVoltageSignal;
   public StatusSignal<Voltage> outputVoltageSignal;
   public StatusSignal<Current> statorCurrentSignal;
@@ -32,6 +34,7 @@ public class MotorIOHardware implements MotorIO {
     var testConfigs = new TalonFXConfiguration();
 
     testMotor.getConfigurator().apply(testConfigs);
+    // loadSensor = new AnalogInput(0);
 
     supplyVoltageSignal = testMotor.getSupplyVoltage();
     outputVoltageSignal = testMotor.getMotorVoltage();
@@ -68,6 +71,7 @@ public class MotorIOHardware implements MotorIO {
     inputs.statorCurrent = statorCurrentSignal.getValue();
     inputs.supplyCurrent = supplyCurrentSignal.getValue();
     inputs.velocity = velocitySignal.getValue();
+    // inputs.loadVoltage = loadSensor.getVoltage() / (0.1089);
   }
 
   @Override
