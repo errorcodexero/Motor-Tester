@@ -28,12 +28,17 @@ public class RobotContainer {
 
   public Command getAutonomousCommand() {
     return Commands.sequence(
-        motor.setVoltage(Volts.of(1.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(2.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(3.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(4.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(5.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(6.0)).withTimeout(10),
-        motor.setVoltage(Volts.of(7.0)).withTimeout(10));
+        motor.setVoltage(Volts.of(1.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(2.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(3.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(4.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(5.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(6.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(7.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(8.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(9.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(10.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(11.0)).withTimeout(3),
+        motor.setVoltage(Volts.of(12.0)).withTimeout(3));
   }
 }

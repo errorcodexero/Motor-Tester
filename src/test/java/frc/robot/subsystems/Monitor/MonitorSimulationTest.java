@@ -19,13 +19,13 @@ class MonitorSimulationTest {
   @Test
   void analogInputTracksLoadedGeneratorAndDivider() {
     assertTrue(HAL.initialize(500, 0));
-    double[] velocity = {1000.0};
+    double[] velocity = {30.0};
     Monitor monitor = new Monitor(() -> velocity[0]);
     try {
-      double resistance = 12.0 / 134.0;
-      double freeSpeed = 18730.0 * 2.0 * Math.PI / 60.0;
-      double backEmf = velocity[0] * (12.0 - 0.7 * resistance) / freeSpeed;
-      double expectedInput = backEmf * 200.0 / (200.0 + resistance) / 3.0;
+      double resistance = 12.0 / 89.0;
+      double freeSpeed = 5840.0 * 2.0 * Math.PI / 60.0;
+      double backEmf = velocity[0] * 4.25 * (12.0 - 3.0 * resistance) / freeSpeed;
+      double expectedInput = backEmf * 2.6 / (2.6 + resistance) / 3.0;
       monitor.periodic();
       assertEquals(expectedInput, monitor.voltage.in(Volts), 0.01);
 
@@ -49,8 +49,8 @@ class MonitorSimulationTest {
   @Test
   void generatorBrakingMatchesElectricalLoad() {
     double speed = 1000.0;
-    double current = GeneratorSimulation.loadVoltage(speed) / 200.0;
-    double brakingTorque = current * 0.71 / 134.0;
+    double current = GeneratorSimulation.loadVoltage(speed) / 2.6;
+    double brakingTorque = current * 1.41 / 89.0 * 4.25;
     assertEquals(brakingTorque, GeneratorSimulation.motorShaftDamping() * speed, 1e-9);
   }
 }

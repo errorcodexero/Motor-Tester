@@ -10,11 +10,11 @@ package frc.robot.subsystems.Monitor;
 import edu.wpi.first.math.system.plant.DCMotor;
 
 public final class MonitorConstants {
-  public static final DCMotor GENERATOR = DCMotor.getVex775Pro(1);
-  public static final double LOAD_RESISTANCE_OHMS = 200.0;
+  public static final DCMotor GENERATOR = DCMotor.getMiniCIM(1);
+  public static final double LOAD_RESISTANCE_OHMS = 2.6;
   public static final double ANALOG_VOLTAGE_RATIO = 1.0 / 3.0;
-  // Placeholder: generator rotations per motor-under-test rotation.
-  public static final double GENERATOR_TO_MOTOR_SPEED_RATIO = 1.0;
+  // Generator rotations per motor-under-test rotation.
+  public static final double GENERATOR_TO_MOTOR_SPEED_RATIO = 4.25;
 
   private MonitorConstants() {}
 }
