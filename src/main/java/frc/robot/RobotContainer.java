@@ -24,8 +24,7 @@ public class RobotContainer {
 
   public Command getAutonomousCommand() {
     return Commands.sequence(
-        motor.setVoltage(Volts.of(1.5)).withTimeout(10),
-        Commands.runOnce(() -> motor.generateCSVFile("/U/logs/motorLogFile1.csv"), motor)
+        motor.setVoltage(Volts.of(1.5)).withTimeout(10)
         /*motor.setVoltage(Volts.of(2.5)).withTimeout(10),
         Commands.runOnce(() -> motor.generateCSVFile("/U/logs/motorLogFile2.csv"), motor),
         motor.setVoltage(Volts.of(3.5)).withTimeout(10),
