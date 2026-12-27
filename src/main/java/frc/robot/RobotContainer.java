@@ -10,15 +10,21 @@ package frc.robot;
 import static edu.wpi.first.units.Units.Volts;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import frc.robot.commands.StoreDataCommand;
+import frc.robot.commands.VoltageDataPointCommand;
 import frc.robot.subsystems.Monitor.Monitor;
 import frc.robot.subsystems.MotorUnderTest.Motor;
 import frc.robot.subsystems.MotorUnderTest.MotorIOHardware;
+import frc.robot.subsystems.Recorder.Recorder;
 
 public class RobotContainer {
-
   private Motor motor;
   private Monitor monitor;
+  private Recorder recorder = new Recorder();
+
+  private final double EndVoltageRange = 7.0;
+  private final double VoltageStep = 1.0;
 
   public RobotContainer() {
     var motorIO = new MotorIOHardware();
@@ -27,18 +33,23 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return Commands.sequence(
-        motor.setVoltage(Volts.of(1.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(2.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(3.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(4.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(5.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(6.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(7.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(8.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(9.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(10.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(11.0)).withTimeout(3),
-        motor.setVoltage(Volts.of(12.0)).withTimeout(3));
+    SequentialCommandGroup seq = new SequentialCommandGroup();
+
+    seq.addCommands(motor.setLoad(false));
+    addVoltageDataPoints(seq);
+
+    seq.addCommands(motor.setLoad(true));
+    addVoltageDataPoints(seq);
+
+    seq.addCommands(new StoreDataCommand("/home/lvuser/data.csv", recorder));
+
+    return seq;
+  }
+
+  private void addVoltageDataPoints(SequentialCommandGroup seq) {
+    for (double voltage = 0.0; voltage <= EndVoltageRange; voltage += VoltageStep) {
+      seq.addCommands(
+          new VoltageDataPointCommand(Volts.of(voltage), 3.0, motor, monitor, recorder));
+    }
   }
 }

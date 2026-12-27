@@ -46,7 +46,6 @@ public class MotorIOHardware implements MotorIO {
     var testConfigs = new TalonFXConfiguration();
 
     testMotor.getConfigurator().apply(testConfigs);
-    // loadSensor = new AnalogInput(0);
 
     supplyVoltageSignal = testMotor.getSupplyVoltage();
     outputVoltageSignal = testMotor.getMotorVoltage();
@@ -87,7 +86,6 @@ public class MotorIOHardware implements MotorIO {
     inputs.statorCurrent = statorCurrentSignal.getValue();
     inputs.supplyCurrent = supplyCurrentSignal.getValue();
     inputs.velocity = velocitySignal.getValue();
-    // inputs.loadVoltage = loadSensor.getVoltage() / (0.1089);
 
     if (RobotBase.isSimulation()) {
       updateSimulation();
