@@ -7,6 +7,7 @@
 
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Seconds;
 import static edu.wpi.first.units.Units.Volts;
 
 import edu.wpi.first.wpilibj2.command.Command;
@@ -49,7 +50,8 @@ public class RobotContainer {
   private void addVoltageDataPoints(SequentialCommandGroup seq) {
     for (double voltage = 0.0; voltage <= EndVoltageRange; voltage += VoltageStep) {
       seq.addCommands(
-          new VoltageDataPointCommand(Volts.of(voltage), 3.0, motor, monitor, recorder));
+          new VoltageDataPointCommand(
+              Volts.of(voltage), Seconds.of(3), Seconds.of(3), motor, monitor, recorder));
     }
   }
 }
