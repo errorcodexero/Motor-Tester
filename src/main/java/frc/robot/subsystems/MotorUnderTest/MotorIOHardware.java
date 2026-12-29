@@ -14,8 +14,10 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.ParentDevice;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.sim.TalonFXSimState;
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.system.LinearSystem;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.units.measure.*;
 import edu.wpi.first.wpilibj.RobotBase;
@@ -24,6 +26,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
 import frc.robot.subsystems.Monitor.GeneratorSimulation;
 import frc.robot.subsystems.MotorTestConstants;
+import java.util.Random;
 
 public class MotorIOHardware implements MotorIO {
   public final TalonFX testMotor;
@@ -39,8 +42,14 @@ public class MotorIOHardware implements MotorIO {
   // Simulated hardware state
   private TalonFXSimState motorSimState;
   private LinearSystemSim<N1, N1, N1> flywheelSim;
+  private final Random simRandom;
 
   public MotorIOHardware() {
+    this(new Random());
+  }
+
+  MotorIOHardware(Random simRandom) {
+    this.simRandom = simRandom;
     testMotor = new TalonFX(MotorTestConstants.kMotorCanID);
     voltageControl = new VoltageOut(0);
     var testConfigs = new TalonFXConfiguration();
@@ -104,13 +113,41 @@ public class MotorIOHardware implements MotorIO {
 
   private void setupSimulation() {
     motorSimState = testMotor.getSimState();
-    flywheelSim = createFlywheelSim();
+    resetSimulationVariation();
+  }
+
+  public void resetSimulationVariation() {
+    if (motorSimState == null) {
+      return;
+    }
+    double previousVelocity = flywheelSim == null ? 0.0 : flywheelSim.getOutput(0);
+    flywheelSim = createFlywheelSim(variedMotor(simRandom));
+    flywheelSim.setState(VecBuilder.fill(previousVelocity));
+  }
+
+  static DCMotor variedMotor(Random random) {
+    var nominal = MotorConstants.SIM_MOTOR;
+    double variation = MotorConstants.SIM_MOTOR_PARAMETER_VARIATION;
+    double torqueScale = 1.0 + (random.nextDouble() * 2.0 - 1.0) * variation;
+    double speedScale = 1.0 + (random.nextDouble() * 2.0 - 1.0) * variation;
+    double currentScale = 1.0 + (random.nextDouble() * 2.0 - 1.0) * variation;
+    return new DCMotor(
+        nominal.nominalVoltageVolts,
+        nominal.stallTorqueNewtonMeters * torqueScale,
+        nominal.stallCurrentAmps * currentScale,
+        nominal.freeCurrentAmps,
+        nominal.freeSpeedRadPerSec * speedScale,
+        1);
   }
 
   static LinearSystemSim<N1, N1, N1> createFlywheelSim() {
+    return createFlywheelSim(MotorConstants.SIM_MOTOR);
+  }
+
+  static LinearSystemSim<N1, N1, N1> createFlywheelSim(DCMotor motor) {
     var plant =
         LinearSystemId.createFlywheelSystem(
-            MotorConstants.SIM_MOTOR,
+            motor,
             MotorConstants.FLYWHEEL_MOMENT_OF_INERTIA_KG_METERS_SQUARED,
             MotorConstants.FLYWHEEL_GEAR_RATIO);
     var a = plant.getA().copy();

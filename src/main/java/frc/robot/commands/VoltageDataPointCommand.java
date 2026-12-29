@@ -82,8 +82,9 @@ public class VoltageDataPointCommand extends Command {
     }
     double elapsed = timer.get();
     if (elapsed >= frontPorchSeconds + measurementSeconds) {
-      Map<String, Double> data = new LinkedHashMap<>();
+      Map<String, Number> data = new LinkedHashMap<>();
       data.put("appliedVoltage", voltage.in(Volts));
+      data.put("loadEnabled", motor.isLoadEnabled() ? 1 : 0);
       samples.forEach((name, values) -> addStatistics(data, name, values));
       recorder.addDataPoint(data);
       samples.values().forEach(List::clear);
@@ -102,7 +103,7 @@ public class VoltageDataPointCommand extends Command {
     }
   }
 
-  private static void addStatistics(Map<String, Double> data, String name, List<Double> values) {
+  private static void addStatistics(Map<String, Number> data, String name, List<Double> values) {
     double average = Double.NaN;
     double median = Double.NaN;
     double standardDeviation = Double.NaN;

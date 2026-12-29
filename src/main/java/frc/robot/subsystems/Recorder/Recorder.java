@@ -8,10 +8,12 @@
 package frc.robot.subsystems.Recorder;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -20,11 +22,11 @@ import java.util.Map;
 import java.util.Set;
 
 public class Recorder extends SubsystemBase {
-  private final List<Map<String, Double>> rows = new ArrayList<>();
+  private final List<Map<String, Number>> rows = new ArrayList<>();
   private final Set<String> columns = new LinkedHashSet<>();
 
   /** Appends one data point; columns are the union of all names, in first-seen order. */
-  public synchronized void addDataPoint(Map<String, Double> data) {
+  public synchronized void addDataPoint(Map<String, ? extends Number> data) {
     rows.add(new LinkedHashMap<>(data));
     columns.addAll(data.keySet());
   }
@@ -39,16 +41,49 @@ public class Recorder extends SubsystemBase {
       Files.createDirectories(parent);
     }
 
-    try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(path))) {
-      out.println(String.join(",", columns));
-      for (Map<String, Double> row : rows) {
-        List<String> values = new ArrayList<>();
-        for (String col : columns) {
-          Double v = row.get(col);
-          values.add(v == null ? "" : v.toString());
-        }
-        out.println(String.join(",", values));
+    try (BufferedWriter out = Files.newBufferedWriter(path)) {
+      writeData(out);
+    }
+  }
+
+  /** Writes a new numbered CSV without overwriting existing results. */
+  public synchronized Path storeUniqueData(Path directory, String motorName) throws IOException {
+    if (!isValidMotorName(motorName)) {
+      throw new IllegalArgumentException("Invalid motor name");
+    }
+    Files.createDirectories(directory);
+    for (long number = 1; number > 0; number++) {
+      Path path = directory.resolve(motorName + "-" + number + ".csv");
+      try (BufferedWriter out =
+          Files.newBufferedWriter(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE)) {
+        writeData(out);
+        return path;
+      } catch (FileAlreadyExistsException e) {
+        // Try the next number.
       }
+    }
+    throw new IOException("No available output file number");
+  }
+
+  public static boolean isValidMotorName(String name) {
+    return name != null
+        && !name.isBlank()
+        && !name.equals(".")
+        && !name.equals("..")
+        && name.chars().noneMatch(c -> c < 32 || c == 127 || "\\/:*?\"<>|".indexOf(c) >= 0);
+  }
+
+  private void writeData(BufferedWriter out) throws IOException {
+    out.write(String.join(",", columns));
+    out.newLine();
+    for (Map<String, Number> row : rows) {
+      List<String> values = new ArrayList<>();
+      for (String col : columns) {
+        Number v = row.get(col);
+        values.add(v == null ? "" : v.toString());
+      }
+      out.write(String.join(",", values));
+      out.newLine();
     }
   }
 

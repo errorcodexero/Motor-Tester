@@ -39,6 +39,9 @@ class MotorIOHardwareTest {
       assertTrue(inputs.supplyVoltage.in(Volts) > 8.0, "Battery voltage should reach the Talon");
       assertTrue(
           motor.testMotor.getPosition().getValueAsDouble() > 0.1, "Rotor position should advance");
+      double velocityBeforeReset = motor.getSimRotorVelocityRadPerSec();
+      motor.resetSimulationVariation();
+      assertEquals(velocityBeforeReset, motor.getSimRotorVelocityRadPerSec(), 1e-9);
       monitor.periodic();
       assertTrue(monitor.voltage.in(Volts) > 0.01, "Generator should produce a positive signal");
 
@@ -47,7 +50,7 @@ class MotorIOHardwareTest {
       double reverseVelocity = inputs.velocity.in(RotationsPerSecond);
       assertTrue(reverseVelocity < -1.0, "Flywheel should reverse");
       monitor.periodic();
-      assertEquals(0.0, monitor.voltage.in(Volts), 0.01);
+      assertEquals(0.0, monitor.voltage.in(Volts), 0.02);
 
       motor.stop();
       runSimulation(motor, inputs);

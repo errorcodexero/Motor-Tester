@@ -59,6 +59,30 @@ class VoltageDataPointCommandTest {
   }
 
   @Test
+  void csvIncludesRelayStateAsSecondColumn() throws IOException {
+    var command =
+        new VoltageDataPointCommand(
+            Volts.of(2), Seconds.zero(), Milliseconds.of(10), motor, monitor, recorder);
+    for (boolean enabled : new boolean[] {false, true}) {
+      motor.setLoad(enabled).initialize();
+      command.initialize();
+      setMeasurements(1);
+      command.execute();
+      SimHooks.stepTiming(0.02);
+      command.execute();
+      command.end(false);
+    }
+    Path path = tempDir.resolve("load.csv");
+    recorder.storeData(path.toString());
+    List<String> lines = Files.readAllLines(path);
+    assertEquals(3, lines.size());
+    assertEquals("appliedVoltage", lines.get(0).split(",")[0]);
+    assertEquals("loadEnabled", lines.get(0).split(",")[1]);
+    assertEquals("0", lines.get(1).split(",")[1]);
+    assertEquals("1", lines.get(2).split(",")[1]);
+  }
+
+  @Test
   void measuresOnlyInsideWindowAndRecordsStatistics() throws IOException {
     var command =
         new VoltageDataPointCommand(

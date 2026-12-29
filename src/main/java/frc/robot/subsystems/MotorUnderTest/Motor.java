@@ -35,6 +35,10 @@ public class Motor extends SubsystemBase {
     return Commands.runOnce(() -> relay.set(on ? Relay.Value.kForward : Relay.Value.kOff));
   }
 
+  public boolean isLoadEnabled() {
+    return relay.get() != Relay.Value.kOff;
+  }
+
   public Command setVoltage(Voltage volts) {
     return Commands.startEnd(() -> io.setVoltage(volts), () -> io.stop());
   }

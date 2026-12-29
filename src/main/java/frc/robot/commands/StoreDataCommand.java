@@ -11,17 +11,18 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.subsystems.Recorder.Recorder;
 import java.io.IOException;
+import java.nio.file.Path;
 
 /** Stores the recorder's data points to a CSV file. */
 public class StoreDataCommand extends InstantCommand {
-  public StoreDataCommand(String filename, Recorder recorder) {
+  public StoreDataCommand(String motorName, Recorder recorder) {
     super(
         () -> {
           try {
-            recorder.storeData(filename);
+            recorder.storeUniqueData(Path.of("."), motorName);
           } catch (IOException e) {
             DriverStation.reportError(
-                "Failed to store recorded data to " + filename + ": " + e.getMessage(), false);
+                "Failed to store recorded data for " + motorName + ": " + e.getMessage(), false);
           }
         },
         recorder);
